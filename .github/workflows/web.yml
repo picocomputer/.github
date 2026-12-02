@@ -64,9 +64,15 @@ jobs:
           repository: picocomputer/.github
           path: .rp6502-web
 
-      # The Linux emulator of 0.43 and later plays sound through PulseAudio.
-      - name: Install PulseAudio
-        run: sudo apt-get update && sudo apt-get install -y libpulse0
+      # The Linux emulator of 0.43 and later plays sound through PulseAudio,
+      # and 0.45 and later draws with GLES3 through EGL on X11. A screenshot
+      # draws nothing on the GPU, but the program needs the libraries to
+      # start.
+      - name: Install the emulator's libraries
+        run: >-
+          sudo apt-get update &&
+          sudo apt-get install -y libpulse0 libegl1 libgles2
+          libx11-6 libxi6 libxcursor1
 
       - name: Build the players
         env:
