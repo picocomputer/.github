@@ -238,6 +238,16 @@ def fetch_linux_emulator(source, where, tmp):
     return [emu, "--memseed", "1", "--script", script], aspect
 
 
+def save_option(emu, tmp):
+    """The option that points the emulator's saves into tmp. Version 0.45
+    replaced the save folder, --save-dir, with SAVE:, one .sav that
+    --save-file names and the first write to SAVE: makes."""
+    usage = subprocess.run([emu[0], "--help"], capture_output=True, text=True).stdout
+    if "--save-file" in usage:
+        return ["--save-file", os.path.join(tmp, "save.sav")]
+    return ["--save-dir", os.path.join(tmp, "saves")]
+
+
 def screenshot(emulator, block, folder, config):
     """Runs the ROM, install files, arguments and aspect of the page for the
     frames of the block, and writes the screen to screenshot.png. emulator
@@ -248,7 +258,7 @@ def screenshot(emulator, block, folder, config):
         # The fixed seeds of emu and an empty save folder give the same
         # screenshot on every run, and a local run neither reads nor writes
         # the real saves.
-        command = [*emu, "--screenshot", raw, "--save-dir", os.path.join(tmp, "saves")]
+        command = [*emu, "--screenshot", raw, *save_option(emu, tmp)]
         if "frames" in block:
             command += ["--frames", block["frames"]]
         # aspect sizes the console canvas, so a program on the console is
