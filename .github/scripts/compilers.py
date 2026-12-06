@@ -68,6 +68,11 @@ cc65["downloads"] = {"windows": (
     "cc65-snapshot-win64.zip" if cc65["fork"] else
     "https://sourceforge.net/projects/cc65/files/cc65-snapshot-win64.zip/"
     "download")}
+# The fork release also holds the samples of cc65, built as ROMs.
+samples = (" The samples of cc65, built as ROMs, are in "
+           "[cc65-samples.zip](https://github.com/picocomputer/cc65/"
+           "releases/download/prerelease/cc65-samples.zip)."
+           if cc65["fork"] else "")
 mos = resolve("llvm-mos/llvm-mos-sdk", "main")
 base = (f"https://github.com/{mos['repository']}/releases/download/"
         "prerelease/llvm-mos-")
@@ -80,7 +85,7 @@ block = (f"Last checked on {today} UTC.\n\n"
          f"{bullet('cc65', cc65)} The Windows build is "
          f"[cc65-snapshot-win64.zip]({cc65['downloads']['windows']}). "
          "On Linux and macOS, the install script builds cc65 from this "
-         "repository.\n\n"
+         f"repository.{samples}\n\n"
          f"{bullet('llvm-mos', mos)} The builds are for "
          f"[Windows]({mos['downloads']['windows']}), "
          f"[macOS]({mos['downloads']['macos']}) and "

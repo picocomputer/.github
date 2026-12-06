@@ -97,6 +97,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc-mingw-w64-x86-64
           make -j"$(nproc)"
+
+      # The samples build with the native tools, so before the Windows build.
+      # make zip packs the samples directory, so it is cleaned afterwards.
+      - name: Package the samples
+        run: |
+          set -euo pipefail
+          make -C samples -j"$(nproc)" SYS=rp6502
+          curl -fsSLO https://raw.githubusercontent.com/picocomputer/rp6502/main/tools/rp6502.py
+          mkdir roms
+          for rom in $(make -s -C samples SYS=rp6502 \
+              --eval 'roms: ; @echo $(EXELIST_rp6502)' roms); do
+            python3 rp6502.py create -a 0x200 -r 0x200 \
+              -o "roms/$rom.rp6502" "samples/$rom"
+          done
+          (cd roms && zip -q ../cc65-samples.zip ./*.rp6502)
+          make -C samples SYS=rp6502 clean
+
+      - name: Build for Windows
+        run: |
+          set -euo pipefail
           make -C src clean
           make -j"$(nproc)" bin CROSS_COMPILE=x86_64-w64-mingw32-
           make zip
@@ -119,7 +139,7 @@ jobs:
           set -euo pipefail
           out=$(gh release delete prerelease --repo picocomputer/cc65 --cleanup-tag --yes 2>&1) ||
             [ "$out" = "release not found" ] || { echo "$out" >&2; exit 1; }
-          gh release create prerelease cc65-snapshot-win64.zip --repo picocomputer/cc65 \
+          gh release create prerelease cc65-snapshot-win64.zip cc65-samples.zip --repo picocomputer/cc65 \
             --target "$SHA" --prerelease --title "cc65 prerelease" \
             --notes "Built from picocomputer/cc65@$SHA by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
